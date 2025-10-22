@@ -1,3 +1,6 @@
+# This repo was almost exclusively AI generated, with some manual adjustments. I made it to both train working with AI coding agent and learn about WordPress and WooCommerce
+
+
 # ASCII Art Shop - WordPress + WooCommerce
 
 A fully containerized WordPress + WooCommerce shop featuring downloadable ASCII art products. Perfect for local development, testing, or learning WooCommerce.
