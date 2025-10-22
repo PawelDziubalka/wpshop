@@ -1,0 +1,114 @@
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: wpshop_mysql
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - wpshop_network
+    command: '--default-authentication-plugin=mysql_native_password --ssl=0'
+
+  # WordPress with WP-CLI
+  wordpress:
+    image: wordpress:latest
+    container_name: wpshop_wordpress
+    restart: unless-stopped
+    depends_on:
+      - db
+      - mailhog
+    env_file: .env
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_DEBUG: 1
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_MEMORY_LIMIT', '256M');
+        define('WP_MAX_MEMORY_LIMIT', '512M');
+        define('SMTP_HOST', 'mailhog');
+        define('SMTP_PORT', 1025);
+        define('SMTP_AUTH', false);
+    ports:
+      - "8000:80"
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./assets:/var/www/assets:ro
+      - ./scripts:/var/www/scripts:ro
+    networks:
+      - wpshop_network
+
+  # WP-CLI service for setup automation
+  wpcli:
+    image: wordpress:cli
+    container_name: wpshop_wpcli
+    depends_on:
+      - wordpress
+      - db
+    env_file: .env
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CLIENT_FLAGS: 2048
+      HOME: /tmp
+      PATH: /tmp/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./assets:/var/www/assets
+      - ./scripts:/var/www/scripts
+      - ./scripts/mysql-client.cnf:/etc/mysql/conf.d/client.cnf:ro
+    networks:
+      - wpshop_network
+    entrypoint: sh
+    command: -c "sh /var/www/scripts/mariadb-wrappers.sh && sleep infinity"
+    user: root
+
+  # phpMyAdmin for database management
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: wpshop_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      UPLOAD_LIMIT: 100M
+    ports:
+      - "8080:80"
+    networks:
+      - wpshop_network
+
+  # MailHog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: wpshop_mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - wpshop_network
+
+networks:
+  wpshop_network:
+    driver: bridge
+
+volumes:
+  db_data:
+    name: wpshop_db_data
+  wordpress_data:
+    name: wpshop_wordpress_data
+

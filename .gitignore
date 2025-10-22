@@ -1,0 +1,50 @@
+# Environment variables
+.env
+
+# Docker volumes and data
+wordpress-data/
+mysql-data/
+
+# WordPress core files (managed by Docker)
+wordpress/
+!wordpress/.htaccess
+
+# WordPress uploads (except our sample product images)
+wp-content/uploads/
+!assets/product-images/
+
+# Database backups
+*.sql
+*.sql.gz
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node modules (if any build tools added)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Plan tracking (keep in repo for continuity)
+!wp-ascii.plan.md
+

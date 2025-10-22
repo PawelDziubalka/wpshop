@@ -1,0 +1,16 @@
+[client]
+ssl=0
+skip-ssl
+
+[mysql]
+ssl=0
+skip-ssl
+
+[mysqldump]
+ssl=0
+skip-ssl
+
+[mysqlcheck]
+ssl=0
+skip-ssl
+

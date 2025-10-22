@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+*.md
+!assets/product-images/README.md
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment (handled separately)
+.env
+env.template
+
+# Docker
+docker-compose.yml
+.dockerignore
+Dockerfile*
+
+# Temporary
+tmp/
+temp/
+*.tmp
+

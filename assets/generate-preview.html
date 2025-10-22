@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Art Preview Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #00ff00;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            border: 2px solid #00ff00;
+            padding: 10px;
+            background: #0a0a0a;
+        }
+
+        .instructions {
+            background: #0a0a0a;
+            border: 1px solid #00ff00;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #33ff33;
+        }
+
+        .preview-item {
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            margin-bottom: 30px;
+            padding: 20px;
+            page-break-after: always;
+        }
+
+        .preview-item h2 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+        }
+
+        .ascii-art {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.2;
+            white-space: pre;
+            color: #00ff00;
+            background: #000;
+            padding: 20px;
+            border: 1px solid #00ff00;
+            overflow-x: auto;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        button:hover {
+            background: #33ff33;
+        }
+
+        .color-scheme {
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        /* Alternative color schemes */
+        .scheme-amber .ascii-art { color: #ffb000; text-shadow: 0 0 5px #ffb000; }
+        .scheme-blue .ascii-art { color: #00bfff; text-shadow: 0 0 5px #00bfff; }
+        .scheme-white .ascii-art { color: #ffffff; text-shadow: 0 0 2px #fff; }
+        .scheme-matrix .ascii-art { color: #00ff00; text-shadow: 0 0 5px #00ff00; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ASCII ART PREVIEW GENERATOR</h1>
+        
+        <div class="instructions">
+            <strong>📸 How to Create Product Images:</strong>
+            <ol style="margin-left: 20px; margin-top: 10px;">
+                <li>Choose a color scheme below</li>
+                <li>Scroll to each ASCII art preview</li>
+                <li>Use your OS screenshot tool to capture each preview box</li>
+                <li>Save screenshots as: cat.png, dragon.png, rocket.png, etc.</li>
+                <li>Upload to WooCommerce via Products → Edit Product → Set Product Image</li>
+            </ol>
+        </div>
+
+        <div class="controls">
+            <strong>Color Scheme:</strong>
+            <button onclick="setColorScheme('matrix')">Matrix Green</button>
+            <button onclick="setColorScheme('amber')">Amber</button>
+            <button onclick="setColorScheme('blue')">Cyan</button>
+            <button onclick="setColorScheme('white')">White</button>
+        </div>
+
+        <div id="previews"></div>
+    </div>
+
+    <script>
+        // ASCII art data (load from files in production)
+        const artFiles = [
+            'cat', 'dog', 'owl', 'dragon', 'tree', 'mountain', 'wave',
+            'rocket', 'computer', 'robot', 'mandala', 'geometric',
+            'heart', 'star', 'coffee', 'sword'
+        ];
+
+        const artTitles = {
+            'cat': 'Adorable Cat ASCII Art',
+            'dog': 'Loyal Dog ASCII Art',
+            'owl': 'Wise Owl ASCII Art',
+            'dragon': 'Epic Dragon ASCII Art',
+            'tree': 'Majestic Tree ASCII Art',
+            'mountain': 'Mountain Peak ASCII Art',
+            'wave': 'Ocean Wave ASCII Art',
+            'rocket': 'Space Rocket ASCII Art',
+            'computer': 'Retro Computer ASCII Art',
+            'robot': 'Friendly Robot ASCII Art',
+            'mandala': 'Sacred Mandala ASCII Art',
+            'geometric': 'Geometric Pattern ASCII Art',
+            'heart': 'Love Heart ASCII Art',
+            'star': 'Shining Star ASCII Art',
+            'coffee': 'Coffee Cup ASCII Art',
+            'sword': 'Legendary Sword ASCII Art'
+        };
+
+        function setColorScheme(scheme) {
+            document.body.className = 'scheme-' + scheme;
+        }
+
+        // Load and display ASCII art
+        async function loadPreviews() {
+            const container = document.getElementById('previews');
+            
+            for (const file of artFiles) {
+                try {
+                    const response = await fetch(`ascii-art/${file}.txt`);
+                    const content = await response.text();
+                    
+                    const item = document.createElement('div');
+                    item.className = 'preview-item';
+                    item.innerHTML = `
+                        <h2>${artTitles[file]}</h2>
+                        <div class="ascii-art">${content}</div>
+                    `;
+                    container.appendChild(item);
+                } catch (error) {
+                    console.error(`Failed to load ${file}.txt:`, error);
+                }
+            }
+        }
+
+        // Initialize
+        setColorScheme('matrix');
+        loadPreviews();
+    </script>
+</body>
+</html>
+
